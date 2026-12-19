@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SteganoLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><div><strong>SteganoLab</strong><small>Steganography toolkit</small></div></div>
+      <nav aria-label="Carrier types">
+        <p class="nav-label">Workspace</p>
+        <button class="nav-item active" data-media="image"><span aria-hidden="true">▧</span> Image</button>
+        <button class="nav-item" data-media="audio"><span aria-hidden="true">♫</span> Audio</button>
+        <button class="nav-item" data-media="pdf"><span aria-hidden="true">▤</span> PDF</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button id="theme" class="nav-item" aria-label="Switch to light theme"><span aria-hidden="true">☼</span><span id="theme-label">Light mode</span></button>
+        <div class="offline"><span></span> Local processing</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="header">
+        <div><p class="eyebrow" id="workspace-label">IMAGE WORKSPACE</p><h1 id="title">Image steganography</h1><p class="muted" id="subtitle">Hide information in the pixels of a lossless image.</p></div>
+        <div class="segmented" role="group" aria-label="Operation">
+          <button data-mode="encode" class="active" aria-pressed="true">Encode</button>
+          <button data-mode="decode" aria-pressed="false">Decode</button>
+        </div>
+      </header>
+      <div id="bridge-warning" class="notice" role="status">Connecting to the local Python backend…</div>
+      <div class="workspace">
+        <section class="panel carrier-panel">
+          <div class="panel-heading"><div><h2 id="carrier-title">Carrier file</h2><p class="muted" id="carrier-description">Choose a PNG or BMP image.</p></div><span class="chip" id="format">PNG · BMP</span></div>
+          <div class="dropzone" id="carrier-drop">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong id="carrier-drop-label">Drop an image here</strong>
+            <p class="muted">or browse your computer</p>
+            <button class="secondary browse" id="browse-carrier">Choose file</button>
+            <input id="carrier-input" type="file" accept=".png,.bmp" hidden>
+          </div>
+          <div id="carrier-info" hidden>
+            <div class="file-row"><span class="file-symbol" aria-hidden="true">▧</span><div class="file-copy"><strong id="carrier-name"></strong><small id="carrier-detail"></small></div><button class="icon-button" id="remove-carrier" aria-label="Remove carrier">×</button></div>
+            <div class="preview" id="preview"></div>
+            <div id="capacity-block" class="capacity">
+              <div class="capacity-label"><span>Packet capacity</span><strong id="capacity-value">—</strong></div>
+              <div class="track"><div id="capacity-fill"></div></div>
+              <small id="capacity-hint" class="muted">Choose secret data to estimate space.</small>
+            </div>
+          </div>
+          <p class="tip" id="carrier-tip">Use the resulting PNG without resizing or converting it to JPEG.</p>
+        </section>
+        <section class="panel secret-panel">
+          <div class="panel-heading"><div><h2 id="secret-title">Secret data</h2><p class="muted" id="secret-description">What would you like to hide?</p></div></div>
+          <div id="encode-options">
+            <div class="segmented payload-tabs" role="group" aria-label="Secret type">
+              <button class="active" data-kind="text" aria-pressed="true">Text message</button>
+              <button data-kind="file" aria-pressed="false">File</button>
+            </div>
+            <div id="text-options">
+              <label for="secret-text" class="field-label">Message</label>
+              <textarea id="secret-text" placeholder="Enter your secret message…" rows="6"></textarea>
+              <div class="field-footer"><span>UTF-8 text</span><span id="text-size">0 B</span></div>
+            </div>
+            <div id="file-options" hidden>
+              <div class="dropzone compact" id="secret-drop">
+                <strong>Drop a secret file here</strong><p class="muted">Any file type · up to 4 MiB</p>
+                <button id="browse-secret" class="secondary browse">Choose secret file</button><input id="secret-input" type="file" hidden>
+              </div>
+              <div id="secret-info" hidden class="file-row"><span class="file-symbol" aria-hidden="true">▤</span><div class="file-copy"><strong id="secret-name"></strong><small id="secret-size"></small></div><button class="icon-button" id="remove-secret" aria-label="Remove secret file">×</button></div>
+            </div>
+          </div>
+          <div id="decode-info" class="tip" hidden>Choose a file previously created by SteganoLab. Enter the original password if it was encrypted.</div>
+          <div class="password-section">
+            <label id="protect-label" class="switch-row"><span><strong>Password protection</strong><small>Encrypt secret data before embedding.</small></span><input type="checkbox" id="protect"><span class="switch" aria-hidden="true"></span></label>
+            <div id="password-fields" hidden>
+              <label class="field-label" for="password">Password</label>
+              <div class="password-wrap"><input type="password" id="password" maxlength="1024" autocomplete="off" placeholder="Enter password"><button id="show-password" class="icon-button" aria-label="Show password">Show</button></div>
+              <div id="confirm-wrap"><label class="field-label" for="confirm">Confirm password</label><input type="password" id="confirm" maxlength="1024" autocomplete="off" placeholder="Re-enter password"></div>
+              <p id="password-validation" class="status error" hidden></p>
+              <p id="password-hint" class="muted">AES-256-GCM encryption · password cannot be recovered.</p>
+            </div>
+          </div>
+          <button class="primary" id="process" disabled>Encode file</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+      <section class="panel result-panel" id="result-panel" hidden>
+        <div class="panel-heading"><div><h2 id="result-title">Result</h2><p class="muted" id="result-detail"></p></div><span class="success-chip">✓ Ready</span></div>
+        <textarea id="decoded-text" aria-label="Decoded message" rows="4" readonly hidden></textarea>
+        <div class="result-actions"><button class="secondary" id="copy-result" hidden>Copy text</button><button class="primary" id="save-result">Save result</button></div>
+      </section>
+      <footer><span>Files are processed on this device.</span><span>v1.0</span></footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
